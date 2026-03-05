@@ -1,0 +1,57 @@
+{
+  "name": "SYS - Error Notifications-Barber",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "ae7ec123-55e5-4cc3-901e-8cbf82d70eb6",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "fromEmail": "you@example.com",
+        "toEmail": "you@example.com",
+        "subject": "Error SYS Reminder 24h-BARBER",
+        "emailFormat": "text",
+        "text": "Hola Rodri\n\nSe ha presentado un error. ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "0b7e0899-452b-4d3e-9aa4-ef76cc8d6bc7",
+      "name": "Send email",
+      "webhookId": "REDACTED_WEBHOOKID"
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Send email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "10e29f72-21a2-441d-9503-5866f4cf40e1",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": []
+}

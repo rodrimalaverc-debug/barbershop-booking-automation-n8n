@@ -1,0 +1,663 @@
+{
+  "name": "Booking intake - Barber",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "79dd5adb-4ff6-4fbb-97fe-dbdadf2e2582",
+              "name": "primer_nombre",
+              "value": "={{ $json.query.nombre }}",
+              "type": "string"
+            },
+            {
+              "id": "33b8f757-2beb-4cfd-a808-c1b5d03c7e43",
+              "name": "correo_electronico",
+              "value": "={{ $json.query.correo }}",
+              "type": "string"
+            },
+            {
+              "id": "3845c132-2dff-428f-a408-7907a95206d2",
+              "name": "lugar_de_nacimiento",
+              "value": "={{ $json.query.lugar }}",
+              "type": "string"
+            },
+            {
+              "id": "c3d039e2-9842-47cd-b69b-984888faf666",
+              "name": "timestamp",
+              "value": "={{ $now.toFormat(\"yyyy-LL-dd HH:mm\") }}",
+              "type": "string"
+            },
+            {
+              "id": "b6d2f345-7af1-473b-86f2-6c775cea5108",
+              "name": "estado",
+              "value": "Nuevo",
+              "type": "string"
+            },
+            {
+              "id": "1b3d3f67-d1b6-4536-9891-eb783f471c09",
+              "name": "appointment_date",
+              "value": "={{ $json.query.appointment_date }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -288,
+        -32
+      ],
+      "id": "adf7f4dc-4df5-4bb4-acd6-e7a0ba9d2a15",
+      "name": "Set - Map & clean fields"
+    },
+    {
+      "parameters": {
+        "path": "YOUR_WEBHOOK_PATH",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -496,
+        -32
+      ],
+      "id": "5c762109-943f-45fc-a88f-6c1af3f42ea5",
+      "name": "TRG Webhook - Receive request",
+      "webhookId": "YOUR_WEBHOOK_ID"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "=ups!, creo que falta tu correo, por favor vuelve a intentarlo {{ $('Set - Map & clean fields').item.json.primer_nombre }}",
+        "options": {
+          "responseCode": 409
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        96,
+        128
+      ],
+      "id": "aa66d57d-b61e-4c7d-8641-8b1b9fc5b538",
+      "name": "MSG Respond missing email 📩"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "=Perfecto, parece que ya tenemos tu correo {{ $('Set - Map & clean fields').item.json.primer_nombre }}",
+        "options": {
+          "responseCode": 409
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        496,
+        -368
+      ],
+      "id": "8aad7d84-6578-4e79-a795-248927a91d2a",
+      "name": "MSG Respond duplicate email"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "=Recibimos tus datos, gracias {{ $('Set - Map & clean fields').item.json.primer_nombre }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1408,
+        -432
+      ],
+      "id": "f1a1c1ec-899d-481b-a3a3-a3b44fd552fe",
+      "name": "MSG Respond success"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "ejemplo"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "name": "={{ $('Set - Map & clean fields').item.json.primer_nombre }}",
+            "timestamp": "={{ $('Set - Map & clean fields').item.json.timestamp }}",
+            "email": "={{ $('Set - Map & clean fields').item.json.correo_electronico }}",
+            "location": "={{ $('Set - Map & clean fields').item.json.lugar_de_nacimiento }}",
+            "estado": "={{ $('Set - Map & clean fields').item.json.estado }}",
+            "appointment_date": "={{ $json.fields.appointment_date }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "location",
+              "displayName": "location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "appointment_date",
+              "displayName": "appointment_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        944,
+        -464
+      ],
+      "id": "fe426518-89a4-4fd0-af7d-e3e483b45928",
+      "name": "DB Sheets Append row"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "ejemplo"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "email",
+              "lookupValue": "={{ $('Set - Map & clean fields').item.json.correo_electronico }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        144,
+        -448
+      ],
+      "id": "50660cf9-b0e9-4abe-b2e6-bd3c80db0cb1",
+      "name": "DB Sheets - Get rows (check duplicate)",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "YOUR_AIRTABLE_BASE_ID",
+          "mode": "list",
+          "cachedResultName": "Appointments"
+        },
+        "table": {
+          "__rl": true,
+          "value": "YOUR_AIRTABLE_TABLE_ID",
+          "mode": "list",
+          "cachedResultName": "Table appointments"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "name": "={{ $('Set - Map & clean fields').item.json.primer_nombre }}",
+            "email": "={{ $('Set - Map & clean fields').item.json.correo_electronico }}",
+            "status": "={{ $('Set - Map & clean fields').item.json.estado }}",
+            "timestamp": "={{ $('Set - Map & clean fields').item.json.timestamp }}",
+            "appointment_date": "={{ $('Set - Map & clean fields').item.json.appointment_date }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "appointment_date",
+              "displayName": "appointment_date",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Nuevo",
+                  "value": "Nuevo"
+                },
+                {
+                  "name": "Frecuente",
+                  "value": "Frecuente"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        752,
+        -448
+      ],
+      "id": "2999dd74-5484-4141-82d8-011659f621c5",
+      "name": "DB Airtable create appointment"
+    },
+    {
+      "parameters": {
+        "fromEmail": "customer@example.com",
+        "toEmail": "you@example.com",
+        "subject": "=Nueva solicitud: {{ $('Set - Map & clean fields').item.json.primer_nombre }}, de {{ $('Set - Map & clean fields').item.json.lugar_de_nacimiento }}",
+        "emailFormat": "text",
+        "text": "=Hola Brian\n\nHas recibido una nueva solicitud, los datos de tu nuevo cliente son:\n\nNombre: {{ $('Set - Map & clean fields').item.json.primer_nombre }}\nEmail: {{ $('Set - Map & clean fields').item.json.correo_electronico }}\nLugar de nacimiento: {{ $('Set - Map & clean fields').item.json.lugar_de_nacimiento }}\nTimestamp: {{ $('Set - Map & clean fields').item.json.timestamp }}\n\nLindo dia",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1216,
+        -432
+      ],
+      "id": "b6755ec3-78fa-4afb-be78-37da1e6afb1a",
+      "name": "MSG Manager confirmation",
+      "webhookId": "YOUR_WEBHOOK_ID"
+    },
+    {
+      "parameters": {
+        "content": "📥 Input (Webhook)\nReceives the booking request via URL query params. Then we normalize the data.",
+        "height": 288,
+        "width": 448
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -592,
+        -128
+      ],
+      "id": "aed7ffa1-7fc7-466c-8f87-f49862f6fb18",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "✅ Validation\nIf email is missing → respond with an error message (Respond to Webhook) and stop.",
+        "height": 416,
+        "width": 400
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -128,
+        -128
+      ],
+      "id": "853b0081-22a8-46fa-a1d3-1c3a8bfae4ef",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "🛑 Duplicate protection\nIf the email already exists → respond “already registered” and do NOT create a new record.",
+        "height": 304,
+        "width": 592
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        48,
+        -528
+      ],
+      "id": "d5256d90-4785-430a-b7b2-75d8d1a416ad",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "💾Persistence (Airtable + Sheets)\nAirtable = main source of truth. Google Sheets = simple log/backup.",
+        "height": 272,
+        "width": 384
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        720,
+        -528
+      ],
+      "id": "755810b0-2d5a-4715-ac65-7ef996bfea1b",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "📩Messaging\nSend confirmation/notification email(s), then return a success response to the webhook.",
+        "height": 288,
+        "width": 400
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1184,
+        -528
+      ],
+      "id": "0466ff86-f180-49a3-89f0-7d73e4a9647c",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "⏰ Timezone (common gotcha)\nAirtable often stores date/time in UTC (ISO format ending with Z).\nBrisbane is UTC+10, so the same appointment can look ~10 hours different between Airtable and n8n.",
+        "height": 128,
+        "width": 384
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        720,
+        -224
+      ],
+      "id": "8e91c999-6dd5-4f44-be85-420c406339f9",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "2661b932-11a2-4df1-b715-a7f83d42ce81",
+              "leftValue": "={{ $json.correo_electronico }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -96,
+        -32
+      ],
+      "id": "faccb16d-2d5d-41c0-8667-81b679fb0649",
+      "name": "VAL IF - Email exist?"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "9969b210-a51e-4dd3-afa2-af6f0ceb98ba",
+              "leftValue": "={{ Object.keys($json).length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        320,
+        -448
+      ],
+      "id": "e97421a0-a5ee-4aab-a7d5-1729446ebe64",
+      "name": "VAL IF  Duplicate email?"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Set - Map & clean fields": {
+      "main": [
+        [
+          {
+            "node": "VAL IF - Email exist?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TRG Webhook - Receive request": {
+      "main": [
+        [
+          {
+            "node": "Set - Map & clean fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DB Sheets Append row": {
+      "main": [
+        [
+          {
+            "node": "MSG Manager confirmation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DB Sheets - Get rows (check duplicate)": {
+      "main": [
+        [
+          {
+            "node": "VAL IF  Duplicate email?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DB Airtable create appointment": {
+      "main": [
+        [
+          {
+            "node": "DB Sheets Append row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MSG Manager confirmation": {
+      "main": [
+        [
+          {
+            "node": "MSG Respond success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "VAL IF - Email exist?": {
+      "main": [
+        [
+          {
+            "node": "DB Sheets - Get rows (check duplicate)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "MSG Respond missing email 📩",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "VAL IF  Duplicate email?": {
+      "main": [
+        [
+          {
+            "node": "DB Airtable create appointment",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "MSG Respond duplicate email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "b46724eb-9503-4ff6-946c-9947c46f9734",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": []
+}
